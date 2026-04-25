@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GuardianPC</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#080c14;color:#e8edf5;min-height:100vh}
+:root{
+  --bg:#080c14;--surface:#0e1521;--surface2:#141d2e;
+  --border:rgba(255,255,255,0.06);--accent:#00d4ff;--accent2:#7c6fff;
+  --green:#00e5a0;--yellow:#ffb547;--red:#ff4d6d;--text:#e8edf5;--muted:#5a6a82;
+}
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;background:rgba(14,21,33,0.97);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.hstatus{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--green)}
+.dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.htime{font-size:12px;color:var(--muted)}
+.nav{display:flex;gap:2px;padding:10px 24px;border-bottom:1px solid var(--border);background:rgba(14,21,33,.9);overflow-x:auto}
+.nb{padding:7px 15px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .2s}
+.nb:hover{background:var(--surface);color:var(--text)}
+.nb.on{background:var(--surface2);color:var(--accent);border:1px solid rgba(0,212,255,.2)}
+.nbadge{background:var(--red);color:#fff;font-size:10px;padding:1px 5px;border-radius:10px;margin-left:4px}
+.main{padding:24px 32px}
+/* cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}
+.grid2{display:grid;grid-template-columns:230px 1fr;gap:16px;margin-bottom:18px}
+.score-c{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.slabel{font-family:'Syne',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.ring-w{position:relative;width:140px;height:140px;margin-bottom:16px}
+.ring-w svg{transform:rotate(-90deg)}
+.ring-inner{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.ring-n{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;line-height:1}
+.ring-s{font-size:11px;color:var(--muted);margin-top:4px}
+.spill{font-size:13px;padding:5px 16px;border-radius:20px}
+.pill-g{background:rgba(0,229,160,.12);color:var(--green);border:1px solid rgba(0,229,160,.2)}
+.pill-w{background:rgba(255,181,71,.12);color:var(--yellow);border:1px solid rgba(255,181,71,.2)}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.mc{background:var(--surface2);border-radius:12px;padding:14px;cursor:default}
+.mc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mc-lbl{font-size:11px;color:var(--muted)}
+.mc-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:7px}
+.bar-bg{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.bar-f{height:100%;border-radius:2px;transition:width 1s}
+.mc-note{font-size:11px;color:var(--muted);margin-top:5px}
+.section-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.ssub{font-size:12px;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.ab{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;cursor:pointer;text-align:left;transition:all .2s;color:var(--text)}
+.ab:hover{border-color:rgba(0,212,255,.25);background:var(--surface2);transform:translateY(-1px)}
+.ab.run{border-color:rgba(0,212,255,.4);background:rgba(0,212,255,.05)}
+.ab-icon{font-size:20px;margin-bottom:8px}
+.ab-name{font-size:13px;font-weight:600;margin-bottom:3px}
+.ab-desc{font-size:11px;color:var(--muted);line-height:1.4}
+.ab-st{font-size:11px;color:var(--accent);margin-top:8px}
+.spin{display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.alerts{display:flex;flex-direction:column;gap:8px}
+.ai{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;transition:opacity .3s}
+.ai.fixed{opacity:.4}
+.adot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.atxt{flex:1}
+.atitle{font-size:13px;font-weight:500}
+.asub{font-size:11px;color:var(--muted);margin-top:2px}
+.fbtn{padding:5px 13px;border-radius:8px;border:1px solid rgba(0,212,255,.3);background:rgba(0,212,255,.08);color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.fbtn:hover{background:rgba(0,212,255,.15)}
+.fixed-b{font-size:12px;color:var(--green)}
+/* security */
+.sec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px}
+.sc-icon{font-size:24px;margin-bottom:10px}
+.sc-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:6px}
+.sc-pill{font-size:11px;padding:3px 9px;border-radius:12px;display:inline-block;margin-bottom:10px}
+.sc-ok{background:rgba(0,229,160,.12);color:var(--green)}
+.sc-bad{background:rgba(255,77,109,.12);color:var(--red)}
+.sc-detail{font-size:11px;color:var(--muted);line-height:1.5}
+.tog-wrap{display:flex;align-items:center;gap:8px;margin-top:10px}
+.tog{width:38px;height:20px;border-radius:10px;position:relative;cursor:pointer;border:none;transition:background .3s;flex-shrink:0}
+.tok{position:absolute;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .3s}
+.tog-lbl{font-size:11px;color:var(--muted)}
+.tip-box{background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.2);border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:16px}
+.tip-txt{flex:1}
+.tip-ttl{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:4px}
+.tip-desc{font-size:12px;color:var(--muted);line-height:1.5}
+/* monitor */
+.mon-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px}
+.ct{font-size:12px;color:var(--muted);margin-bottom:12px}
+.mini-chart{display:flex;align-items:flex-end;gap:3px;height:55px}
+.mbar{flex:1;border-radius:2px 2px 0 0;min-height:3px;transition:height .5s}
+.procs{display:flex;flex-direction:column;gap:6px}
+.pr{display:flex;align-items:center;gap:10px;background:var(--surface2);padding:9px 12px;border-radius:10px}
+.pr-name{flex:1;font-size:12px}
+.pr-val{font-size:11px;color:var(--muted);font-family:monospace}
+.pr-bar{width:60px;height:3px;background:rgba(255,255,255,.07);border-radius:2px}
+.pr-fill{height:100%;border-radius:2px}
+.kbtn{padding:3px 9px;border-radius:6px;border:1px solid rgba(255,181,71,.3);background:rgba(255,181,71,.08);color:var(--yellow);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif}
+/* files */
+.fstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.fsc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px}
+.fs-num{font-family:'Syne',sans-serif;font-size:26px;font-weight:800}
+.fs-lbl{font-size:11px;color:var(--muted);margin-top:3px}
+.scan-row{background:var(--surface);border:1px solid rgba(0,212,255,.2);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.sbar-bg{flex:1;height:6px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.sbar-f{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:width .3s}
+.spct{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--accent);width:38px;text-align:right}
+.ftable{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.fth{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 110px;padding:10px 16px;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.fr{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 110px;padding:11px 16px;border-bottom:1px solid var(--border);font-size:12px;align-items:center;transition:background .2s}
+.fr:hover{background:var(--surface2)}
+.fr:last-child{border-bottom:none}
+.fn{display:flex;align-items:center;gap:8px}
+.tag{font-size:10px;padding:2px 8px;border-radius:6px;font-weight:600}
+.ts{background:rgba(255,77,109,.15);color:var(--red)}
+.tp{background:rgba(255,181,71,.15);color:var(--yellow)}
+.tw{background:rgba(124,111,255,.15);color:var(--accent2)}
+.tn{background:rgba(0,229,160,.12);color:var(--green)}
+.ebtn{padding:4px 11px;border-radius:7px;border:1px solid rgba(255,77,109,.3);background:rgba(255,77,109,.08);color:var(--red);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.ebtn:hover{background:rgba(255,77,109,.15)}
+.enc-ok{font-size:11px;color:var(--green)}
+/* health detail */
+.hcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🛡️</div>
+    GuardianPC
+  </div>
+  <div style="display:flex;align-items:center;gap:20px">
+    <div class="hstatus"><span class="dot"></span> Monitoring active</div>
+    <div class="htime" id="clk"></div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nb on" onclick="go('overview',this)">🏠 Overview</button>
+  <button class="nb" onclick="go('health',this)">❤️ Health <span class="nbadge" id="abadge"></span></button>
+  <button class="nb" onclick="go('security',this)">🔐 Security</button>
+  <button class="nb" onclick="go('monitor',this)">📡 Live Monitor</button>
+  <button class="nb" onclick="go('files',this)">📁 File Shield</button>
+</div>
+
+<div class="main" id="main"></div>
+
+<script>
+var TAB='overview';
+var FIXED=[];
+var RUNNING=null;
+var cpuD=[22,35,28,45,38,52,41,38,47,55,42,48];
+var ramD=[60,62,65,63,68,70,67,72,69,74,71,73];
+var scanPct=0,scanning=false,scanInt=null;
+var ENCRYPTED=[];
+var TOGG={firewall:true,autoupdate:true,vpn:false};
+
+var ALERTS=[
+  {id:1,color:'#ff4d6d',title:'Windows Defender definitions outdated',sub:'Last updated 14 days ago — your PC may be vulnerable'},
+  {id:2,color:'#ffb547',title:'Startup programs slowing boot time',sub:'7 unnecessary apps launch at startup (+48s boot time)'},
+  {id:3,color:'#ffb547',title:'Disk fragmentation detected',sub:'Drive C: is 34% fragmented — performance affected'},
+  {id:4,color:'#5a6a82',title:'Privacy: browser history sync enabled',sub:'Your browsing data is being synced to the cloud'},
+];
+
+var ACTS=[
+  {key:'clean',ic:'🧹',name:'Quick Clean',desc:'Remove junk files & free up space'},
+  {key:'fix',ic:'🔧',name:'Auto-Fix Issues',desc:'Repair detected problems automatically'},
+  {key:'boost',ic:'⚡',name:'Boost Performance',desc:'Disable startup bloat & optimize RAM'},
+  {key:'scan',ic:'🛡️',name:'Security Scan',desc:'Full malware & threat detection scan'},
+];
+
+var SECCARDS=[
+  {ic:'🔥',name:'Firewall',key:'firewall',ok:true,detail:'All inbound connections filtered. 3 suspicious IPs blocked this week.',tog:true},
+  {ic:'🛡️',name:'Antivirus',key:'av',ok:true,detail:'Last scan: 2 hours ago. 0 threats found. Definitions: current.',tog:false},
+  {ic:'🔄',name:'Auto Updates',key:'autoupdate',ok:true,detail:'Windows 11 23H2 installed. Next check scheduled tonight.',tog:true},
+  {ic:'🔒',name:'VPN',key:'vpn',ok:false,detail:'Not connected. Your IP is visible on public networks.',tog:true},
+  {ic:'🌐',name:'DNS Protection',key:'dns',ok:true,detail:'Malicious domains blocked. 12 threats intercepted this month.',tog:false},
+  {ic:'📱',name:'2-Factor Auth',key:'2fa',ok:false,detail:'Not enabled on your Microsoft account. Highly recommended.',tog:false},
+];
+
+var FILES=[
+  {ic:'📄',name:'tax_return_2024.pdf',type:'PDF',size:'2.1 MB',cat:'sensitive'},
+  {ic:'📊',name:'bank_statements_q4.xlsx',type:'Excel',size:'890 KB',cat:'sensitive'},
+  {ic:'🖼️',name:'passport_scan.jpg',type:'Image',size:'4.2 MB',cat:'sensitive'},
+  {ic:'📝',name:'resume_2025.docx',type:'Word',size:'340 KB',cat:'personal'},
+  {ic:'📸',name:'family_photos.zip',type:'Archive',size:'1.8 GB',cat:'personal'},
+  {ic:'💻',name:'project_report_final.pdf',type:'PDF',size:'5.4 MB',cat:'work'},
+  {ic:'📁',name:'meeting_notes_march.txt',type:'Text',size:'12 KB',cat:'work'},
+  {ic:'🎵',name:'playlist_export.json',type:'JSON',size:'44 KB',cat:'safe'},
+];
+
+function score(){return Math.max(42,78-FIXED.length*6)}
+function scoreColor(s){return s>80?'#00e5a0':s>60?'#ffb547':'#ff4d6d'}
+
+function ring(s,col){
+  var r=58,c=2*Math.PI*r,f=c*(s/100);
+  return '<svg width="140" height="140" viewBox="0 0 140 140"><circle cx="70" cy="70" r="'+r+'" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/><circle cx="70" cy="70" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="10" stroke-dasharray="'+f.toFixed(1)+' '+c.toFixed(1)+'" stroke-linecap="round" style="filter:drop-shadow(0 0 6px '+col+'60)"/></svg>';
+}
+
+function miniChart(data,col){
+  var max=Math.max.apply(null,data);
+  return data.map(function(v,i){
+    var h=Math.round((v/max)*100);
+    var bg=i===data.length-1?col:col+'44';
+    return '<div class="mbar" style="height:'+h+'%;background:'+bg+'"></div>';
+  }).join('');
+}
+
+function updateBadge(){
+  var rem=ALERTS.filter(function(a){return FIXED.indexOf(a.id)<0}).length;
+  var b=document.getElementById('abadge');
+  if(b){b.textContent=rem;b.style.display=rem?'inline':'none';}
+}
+
+function render(){
+  var m=document.getElementById('main');
+  var s=score(),col=scoreColor(s);
+
+  if(TAB==='overview'){
+    var mts=[
+      {ic:'🔥',name:'CPU',val:cpuD[cpuD.length-1]+'%',bar:cpuD[cpuD.length-1],col:'#00d4ff',note:'Intel Core i7 — 8 cores'},
+      {ic:'🧠',name:'Memory',val:ramD[ramD.length-1]+'%',bar:ramD[ramD.length-1],col:'#7c6fff',note:(Math.round(ramD[ramD.length-1]/100*16*10)/10)+' GB / 16 GB used'},
+      {ic:'💽',name:'Storage',val:'67%',bar:67,col:'#00e5a0',note:'342 GB free of 1 TB'},
+      {ic:'🌡️',name:'Temp',val:'58°C',bar:58,col:'#ffb547',note:'Normal. Fan: 1200 rpm'},
+    ];
+    var mh=mts.map(function(mt){
+      return '<div class="mc"><div class="mc-top"><span>'+mt.ic+'</span><span class="mc-lbl">'+mt.name+'</span></div><div class="mc-val" style="color:'+mt.col+'">'+mt.val+'</div><div class="bar-bg"><div class="bar-f" style="width:'+mt.bar+'%;background:'+mt.col+'"></div></div><div class="mc-note">'+mt.note+'</div></div>';
+    }).join('');
+    var ah=ACTS.map(function(a){
+      var run=RUNNING===a.key;
+      return '<div class="ab'+(run?' run':'')+'" onclick="runAct(\''+a.key+'\')"><div class="ab-icon">'+a.ic+'</div><div class="ab-name">'+a.name+'</div><div class="ab-desc">'+a.desc+'</div>'+(run?'<div class="ab-st"><span class="spin">⟳</span> Running…</div>':'')+'</div>';
+    }).join('');
+    var rem=ALERTS.filter(function(a){return FIXED.indexOf(a.id)<0}).length;
+    var alh=ALERTS.map(function(a){
+      var f=FIXED.indexOf(a.id)>=0;
+      return '<div class="ai'+(f?' fixed':'')+'"><div class="adot" style="background:'+a.color+'"></div><div class="atxt"><div class="atitle">'+a.title+'</div><div class="asub">'+a.sub+'</div></div>'+(f?'<span class="fixed-b">✓ Fixed</span>':'<button class="fbtn" onclick="fixIt('+a.id+')">Fix now</button>')+'</div>';
+    }).join('');
+    m.innerHTML='<div class="grid2"><div class="card score-c"><div class="slabel">Health Score</div><div class="ring-w">'+ring(s,col)+'<div class="ring-inner"><div class="ring-n" style="color:'+col+'">'+s+'</div><div class="ring-s">/ 100</div></div></div><span class="spill '+(s>80?'pill-g':'pill-w')+'">'+(s>80?'✓ Great shape':'⚠ Needs attention')+'</span><p style="font-size:11px;color:var(--muted);margin-top:12px;text-align:center">'+(FIXED.length?'You fixed '+FIXED.length+' issue'+(FIXED.length>1?'s':'')+'!':'Fix issues below to improve your score')+'</p></div><div class="card"><div class="grid4">'+mh+'</div></div></div><div class="section-title">Quick Actions <span class="ssub">One click to fix & improve</span></div><div class="acts">'+ah+'</div><div class="section-title">Issues Detected <span class="ssub">'+rem+' remaining</span></div><div class="alerts">'+alh+'</div>';
+  }
+
+  else if(TAB==='health'){
+    var hc=[
+      {ic:'⚡',title:'Boot Time',val:'42 sec',ok:false,note:'7 apps slow startup. Disable recommended.'},
+      {ic:'💽',title:'Disk Health',val:'Good',ok:true,note:'S.M.A.R.T. passed. No bad sectors.'},
+      {ic:'🌡️',title:'Temperature',val:'58°C',ok:true,note:'Normal range. Fan working correctly.'},
+      {ic:'🔋',title:'Battery',val:'89%',ok:true,note:'Cycle count: 142. Health: Good.'},
+      {ic:'📶',title:'Network',val:'86 Mbps',ok:true,note:'Wi-Fi strong. No packet loss.'},
+      {ic:'🗑️',title:'Junk Files',val:'4.2 GB',ok:false,note:'Temp files & cache can be cleared.'},
+    ];
+    var hhtml=hc.map(function(c){
+      return '<div class="sc"><div class="sc-icon">'+c.ic+'</div><div class="sc-name">'+c.title+'</div><span class="sc-pill '+(c.ok?'sc-ok':'')+(c.ok?'':'" style="background:rgba(255,181,71,.12);color:var(--yellow)')+(c.ok?'"':'')+'>'+(c.ok?'✓ Good':'⚠ Attention')+'</span><div style="font-family:Syne,sans-serif;font-size:22px;font-weight:700;margin-bottom:6px">'+c.val+'</div><div class="sc-detail">'+c.note+'</div></div>';
+    }).join('');
+    var rem2=ALERTS.filter(function(a){return FIXED.indexOf(a.id)<0}).length;
+    var alh2=ALERTS.map(function(a){
+      var f=FIXED.indexOf(a.id)>=0;
+      return '<div class="ai'+(f?' fixed':'')+'"><div class="adot" style="background:'+a.color+'"></div><div class="atxt"><div class="atitle">'+a.title+'</div><div class="asub">'+a.sub+'</div></div>'+(f?'<span class="fixed-b">✓ Fixed</span>':'<button class="fbtn" onclick="fixIt('+a.id+')">Fix now</button>')+'</div>';
+    }).join('');
+    m.innerHTML='<div class="section-title" style="margin-bottom:14px">System Health Report <span class="ssub">Detailed diagnostics</span></div><div class="hcards">'+hhtml+'</div><div class="section-title">All Issues <span class="ssub">'+rem2+' active</span></div><div class="alerts">'+alh2+'</div>';
+  }
+
+  else if(TAB==='security'){
+    var sch=SECCARDS.map(function(c){
+      var on=TOGG[c.key];
+      var tog=c.tog?'<div class="tog-wrap"><button class="tog" style="background:'+(on?'var(--accent)':'#2a3a52')+'" onclick="togSec(\''+c.key+'\')"><div class="tok" style="left:'+(on?'21':'3')+'px"></div></button><span class="tog-lbl">'+(on?'Enabled':'Disabled')+'</span></div>':'';
+      return '<div class="sc"><div class="sc-icon">'+c.ic+'</div><div class="sc-name">'+c.name+'</div><span class="sc-pill '+(c.ok?'sc-ok':'sc-bad')+'">'+(c.ok?'✓ Protected':'✗ Not active')+'</span><div class="sc-detail">'+c.detail+'</div>'+tog+'</div>';
+    }).join('');
+    m.innerHTML='<div class="section-title" style="margin-bottom:14px">Security Center <span class="ssub">Your protection at a glance</span></div><div class="sec-grid">'+sch+'</div><div class="tip-box"><div style="font-size:30px">💡</div><div class="tip-txt"><div class="tip-ttl">Tip: Enable VPN on public Wi-Fi</div><div class="tip-desc">Coffee shops, airports, hotels — any public Wi-Fi puts your data at risk. A VPN encrypts everything so nobody can intercept it.</div></div><button class="fbtn" onclick="togSec(\'vpn\');render()" style="white-space:nowrap;flex-shrink:0">Enable VPN →</button></div>';
+  }
+
+  else if(TAB==='monitor'){
+    var prs=[
+      {name:'Chrome.exe',cpu:18,ram:'1.2 GB'},
+      {name:'Zoom.exe',cpu:12,ram:'480 MB'},
+      {name:'Spotify.exe',cpu:6,ram:'320 MB'},
+      {name:'Windows Update',cpu:4,ram:'210 MB'},
+      {name:'OneDrive.exe',cpu:2,ram:'95 MB'},
+    ];
+    var prh=prs.map(function(p){
+      return '<div class="pr"><span class="pr-name">'+p.name+'</span><div class="pr-bar"><div class="pr-fill" style="width:'+Math.min(100,p.cpu*3)+'%;background:var(--accent)"></div></div><span class="pr-val">'+p.cpu+'% CPU</span><span class="pr-val">'+p.ram+'</span>'+(p.cpu>8?'<button class="kbtn">Kill</button>':'')+'</div>';
+    }).join('');
+    var avgC=Math.round(cpuD.reduce(function(a,b){return a+b},0)/cpuD.length);
+    var pkR=Math.max.apply(null,ramD);
+    m.innerHTML='<div class="section-title" style="margin-bottom:14px">Live Monitor <span class="ssub">Updates every 2 seconds</span></div><div class="mon-grid"><div class="chart-card"><div class="ct">CPU Usage — last 24 seconds</div><div class="mini-chart">'+miniChart(cpuD,'#00d4ff')+'</div><div style="display:flex;justify-content:space-between;margin-top:8px"><span style="font-size:11px;color:var(--muted)">Current: <b style="color:var(--accent)">'+cpuD[cpuD.length-1]+'%</b></span><span style="font-size:11px;color:var(--muted)">Avg: '+avgC+'%</span></div></div><div class="chart-card"><div class="ct">RAM Usage — last 24 seconds</div><div class="mini-chart">'+miniChart(ramD,'#7c6fff')+'</div><div style="display:flex;justify-content:space-between;margin-top:8px"><span style="font-size:11px;color:var(--muted)">Current: <b style="color:#7c6fff">'+ramD[ramD.length-1]+'%</b></span><span style="font-size:11px;color:var(--muted)">Peak: '+pkR+'%</span></div></div></div><div class="section-title">Top Processes <span class="ssub">Sorted by CPU</span></div><div class="chart-card"><div class="procs">'+prh+'</div></div>';
+  }
+
+  else if(TAB==='files'){
+    var sensUn=FILES.filter(function(f){return f.cat==='sensitive'&&ENCRYPTED.indexOf(f.name)<0}).length;
+    var fst=[
+      {num:sensUn,lbl:'Sensitive (unprotected)'},
+      {num:FILES.filter(function(f){return f.cat==='personal'}).length,lbl:'Personal files'},
+      {num:ENCRYPTED.length,lbl:'Encrypted & safe'},
+      {num:FILES.length,lbl:'Total scanned'},
+    ];
+    var fsth=fst.map(function(s){return '<div class="fsc"><div class="fs-num">'+s.num+'</div><div class="fs-lbl">'+s.lbl+'</div></div>';}).join('');
+    var frows=FILES.map(function(f){
+      var isE=ENCRYPTED.indexOf(f.name)>=0;
+      var tc={sensitive:'ts',personal:'tp',work:'tw',safe:'tn'}[f.cat];
+      var act=isE?'<span class="enc-ok">🔒 Encrypted</span>':f.cat==='sensitive'?'<button class="ebtn" onclick="encFile(\''+f.name.replace(/\'/g,"\\'")+'\')"  >Encrypt</button>':'<span style="font-size:11px;color:var(--muted)">—</span>';
+      return '<div class="fr"><div class="fn">'+f.ic+' <span>'+f.name+'</span></div><span style="color:var(--muted)">'+f.type+'</span><span style="color:var(--muted)">'+f.size+'</span><span><span class="tag '+tc+'">'+f.cat[0].toUpperCase()+f.cat.slice(1)+'</span></span><span>'+act+'</span></div>';
+    }).join('');
+    var sStatus=scanning?'Scanning… '+scanPct+'%':scanPct===100?'Scan complete — files classified':'Scan your PC to detect sensitive files';
+    m.innerHTML='<div class="section-title" style="margin-bottom:12px">File Shield <span class="ssub">Classify & protect sensitive files</span></div><div class="fstats">'+fsth+'</div><div class="scan-row"><div style="font-size:20px">🔍</div><div style="flex:1"><div style="font-size:13px;font-weight:600;margin-bottom:7px">'+sStatus+'</div><div class="sbar-bg"><div class="sbar-f" id="sbar" style="width:'+scanPct+'%"></div></div></div><div class="spct">'+scanPct+'%</div><button class="fbtn" onclick="doScan()" style="white-space:nowrap;padding:6px 16px">'+(scanning?'Scanning…':'Run Scan')+'</button></div><div class="ftable"><div class="fth"><span>File Name</span><span>Type</span><span>Size</span><span>Category</span><span>Action</span></div>'+frows+'</div>';
+  }
+
+  updateBadge();
+}
+
+function go(t,el){
+  TAB=t;
+  document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('on')});
+  el.classList.add('on');
+  render();
+}
+
+function fixIt(id){
+  if(FIXED.indexOf(id)<0)FIXED.push(id);
+  render();
+}
+
+function runAct(key){
+  if(RUNNING)return;
+  RUNNING=key;render();
+  setTimeout(function(){RUNNING=null;render();},3200);
+}
+
+function togSec(key){
+  TOGG[key]=!TOGG[key];render();
+}
+
+function doScan(){
+  if(scanning)return;
+  scanning=true;scanPct=0;render();
+  scanInt=setInterval(function(){
+    scanPct+=Math.round(Math.random()*4)+1;
+    if(scanPct>=100){scanPct=100;clearInterval(scanInt);scanning=false;}
+    var b=document.getElementById('sbar');
+    if(b)b.style.width=scanPct+'%';
+    if(!scanning)render();
+  },120);
+}
+
+function encFile(name){
+  if(ENCRYPTED.indexOf(name)<0)ENCRYPTED.push(name);
+  render();
+}
+
+setInterval(function(){
+  cpuD=cpuD.slice(1).concat(Math.floor(20+Math.random()*50));
+  ramD=ramD.slice(1).concat(Math.floor(62+Math.random()*15));
+  if(TAB==='monitor'||TAB==='overview')render();
+},2000);
+
+setInterval(function(){
+  var c=document.getElementById('clk');
+  if(c)c.textContent=new Date().toLocaleTimeString();
+},1000);
+
+render();
+updateBadge();
+</script>
+</body>
+</html>
